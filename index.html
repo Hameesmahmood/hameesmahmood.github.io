@@ -101,7 +101,32 @@
 
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p class="intro">I'm shipping one small distributed systems or AI project a week, each with a result you can reproduce. Next up: a test bench that scores LLMs on pulling typed fields out of messy documents.</p>
+    <p class="intro">I'm shipping one small distributed systems or AI project a week, each with a result you can reproduce. Next up: an LLM gateway, a small proxy that gives LLM calls fallback, caching and per-key budgets.</p>
+
+    <article class="feature">
+      <figure class="chart" data-chart="evals" data-src="assets/data/extraction-evals.json">
+        <div class="view">
+          <div class="chart-plot" role="img" aria-label="Chart of field accuracy by method. Rules: 75.9% on the test set and 39.9% on the unseen set. Gemini 3.5 Flash-Lite, Claude Haiku 5.5, Claude Sonnet 5.5 and Claude Opus 5.5: 99.9% to 100% on both. Cost per 1,000 unseen invoices: rules $0, Gemini free tier, Haiku $0.77, Sonnet $15.35, Opus $30.73.">
+          <img class="on-dark" src="assets/extraction-evals-chart-dark.svg" alt="" width="820" height="310" loading="lazy">
+          <img class="on-light" src="assets/extraction-evals-chart-light.svg" alt="" width="820" height="310" loading="lazy">
+          </div>
+          <div class="note">Share of fields extracted correctly, with the prompt that defines each field. Test: 120 invoices. Unseen: 32 with layouts and number formats the rules were never written for. Costs are per 1,000 unseen invoices.</div>
+        </div>
+      </figure>
+      <div>
+        <h3>Extraction evals</h3>
+        <p>A test bench that scores LLMs on pulling typed fields out of messy invoices, against a rules extractor. The invoices are generated from known answers, so every field is scored exactly.</p>
+        <ul class="points">
+          <li>On invoices unlike the ones it was written for, the rules extractor gets 39.9% of fields right; every model tested gets 100%.</li>
+          <li>Claude Haiku 5.5 gets 99.9% on the test set for $0.65 per 1,000 invoices. Sonnet 5.5 matches it at 20 times the price.</li>
+          <li>Every result rebuilds from cached responses with no API key, and CI checks it on every push.</li>
+        </ul>
+        <ul class="tags" aria-label="Technologies">
+          <li>Python</li><li>Claude API</li><li>Gemini API</li><li>Pydantic</li><li>pytest</li><li>GitHub Actions</li>
+        </ul>
+        <p class="links"><a href="https://github.com/Hameesmahmood/extraction-evals/blob/main/docs/RESULTS.md">Results</a><a href="https://github.com/Hameesmahmood/extraction-evals">Code</a></p>
+      </div>
+    </article>
 
     <article class="feature">
       <figure class="chart" data-chart="ladder" data-src="assets/data/scaling-ladder.json">

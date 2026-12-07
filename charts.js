@@ -272,7 +272,95 @@
     },
   };
 
-  const kinds = { chaos, bench, ladder };
+  // Extraction evals: field accuracy on the test and unseen sets, one row per method, with the cost per
+  // 1,000 invoices beside each row. Dots only: a line series with its line hidden, so the trimmed
+  // bundle needs no scatter chart.
+  const evals = {
+    option(d, t) {
+      const rows = [...d.rows].reverse(); // a category axis runs bottom-up; the first row goes on top
+      const pct = v => `${(v * 100).toFixed(1)}%`;
+      // Test above the row's centre, unseen below: at 100% the two would otherwise sit on top of each other.
+      const dots = (key, color, offset) => ({
+        name: key, type: 'line', showSymbol: true, symbol: 'circle', symbolSize: 9, symbolOffset: [0, offset],
+        lineStyle: { opacity: 0 }, itemStyle: { color, borderColor: t.raised, borderWidth: 2 },
+        emphasis: { scale: 1.3 },
+        data: rows.map(r => ({
+          value: r[key] == null ? null : [r[key], r.label],
+          // The rules are the only row whose dots sit apart enough to label.
+          label: r === rows[rows.length - 1]
+            ? { show: true, position: 'right', distance: 8, offset: [0, offset], color: t.text, fontFamily: t.mono, fontSize: 11, formatter: pct(r[key]) }
+            : { show: false },
+        })),
+      });
+      return {
+        ...base(t),
+        grid: { left: 150, right: 78, top: 30, bottom: 30 },
+        legend: undefined,
+        xAxis: {
+          type: 'value', min: 0.3, max: 1, interval: 0.1,
+          axisLabel: { ...axisLabel(t), formatter: v => `${Math.round(v * 100)}%` },
+          splitLine: { lineStyle: { color: t.line, opacity: 0.6 } },
+        },
+        yAxis: {
+          type: 'category', data: rows.map(r => r.label),
+          axisLabel: { color: t.text, fontFamily: t.sans, fontSize: 12 },
+          axisLine: { show: false }, axisTick: { show: false },
+        },
+        tooltip: {
+          ...base(t).tooltip,
+          trigger: 'axis',
+          axisPointer: { type: 'shadow', shadowStyle: { color: t.flow, opacity: 0.06 } },
+          formatter: ps => {
+            const r = rows[ps[0].dataIndex];
+            const cost = r.costNote ?? `$${r.cost.toFixed(2)}`;
+            return `<div style="font-family:${t.mono};color:${t.muted};font-size:12px;margin-bottom:6px">${r.label}</div>` +
+              row(t, t.flow, `Test (${d.testCount} invoices)`, r.test == null ? 'not run' : pct(r.test)) +
+              row(t, t.warn, `Unseen (${d.unseenCount} invoices)`, pct(r.unseen)) +
+              row(t, null, 'Cost per 1,000 unseen', cost) +
+              (r.p50 != null ? row(t, null, 'Latency p50 / p95', `${r.p50.toFixed(1)} s / ${r.p95.toFixed(1)} s`) : '');
+          },
+        },
+        series: [dots('test', t.flow, -5), dots('unseen', t.warn, 5)],
+      };
+    },
+    // The legend and the cost column need pixel positions, so they're drawn once the axes exist.
+    decorate(chart, d, t) {
+      const rows = [...d.rows].reverse();
+      const narrow = chart.getWidth() < 520;
+      const short = label => label.replace(/^Claude /, '').replace('Gemini 3.5 ', 'Gemini ').replace(', no LLM', '');
+      // "free tier" doesn't fit beside a phone-width plot, and a row that costs nothing reads "$0".
+      const costText = r => {
+        if (r.costNote) return narrow ? 'free' : r.costNote;
+        return r.cost === 0 ? '$0' : `$${r.cost.toFixed(2)}`;
+      };
+      chart.setOption({
+        grid: { left: narrow ? 92 : 150, right: narrow ? 62 : 78, top: narrow ? 46 : 30 },
+        xAxis: { interval: narrow ? 0.35 : 0.1 },
+        yAxis: { axisLabel: { formatter: narrow ? short : null } },
+      });
+      const right = chart.getWidth() - (narrow ? 56 : 70);
+      const legendX = narrow ? 8 : 150;
+      const key = (x, color, text) => [
+        { type: 'circle', silent: true, shape: { cx: x, cy: 12, r: 4.5 }, style: { fill: color } },
+        { type: 'text', silent: true, left: x + 9, top: 5, style: { text, fill: t.muted, font: `11px ${t.sans}` } },
+      ];
+      chart.setOption({
+        graphic: [
+          ...key(legendX, t.flow, 'test set'),
+          ...key(legendX + 72, t.warn, 'unseen set'),
+          { type: 'text', silent: true, left: right, top: narrow ? 26 : 5,
+            style: { text: 'cost / 1,000', fill: t.muted, font: `11px ${t.sans}` } },
+          ...rows.map(r => ({
+            type: 'text', silent: true, left: right,
+            top: chart.convertToPixel({ yAxisIndex: 0 }, r.label) - 7,
+            style: { text: costText(r), fill: t.text, font: `12px ${t.mono}` },
+          })),
+        ],
+      }, { replaceMerge: ['graphic'] });
+    },
+  };
+
+  const kinds = { chaos, bench, ladder, evals };
 
   async function render(figure, animate) {
     const kind = kinds[figure.dataset.chart];
