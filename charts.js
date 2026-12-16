@@ -360,7 +360,78 @@
     },
   };
 
-  const kinds = { chaos, bench, ladder, evals };
+  // LLM gateway: the median time to a stream's first token, each second, while the primary provider
+  // hangs from 30 to 60 s, with fallback alone and with the circuit breaker. Success for all three modes
+  // is in the tooltip; the outage band and the line labels are drawn once the axes exist.
+  const gateway = {
+    option(d, t) {
+      const ms = v => (v == null ? 'no answer' : `${num(v)} ms`);
+      const pct = v => (v == null ? '–' : `${Math.round(v * 100)}%`);
+      const line = (i, color) => ({
+        type: 'line', showSymbol: false, smooth: false, connectNulls: false,
+        data: d.seconds.map(s => [s[0] + 0.5, s[i]]),
+        lineStyle: { color, width: 2 }, itemStyle: { color },
+        emphasis: { lineStyle: { width: 2 } },
+      });
+      return {
+        ...base(t),
+        grid: { left: 54, right: 18, top: 30, bottom: 34 },
+        xAxis: {
+          type: 'value', min: 0, max: 90, interval: 15,
+          axisLabel: { ...axisLabel(t), formatter: v => `${v}s` },
+          axisLine: { lineStyle: { color: t.line } }, axisTick: { show: false }, splitLine: { show: false },
+        },
+        yAxis: {
+          type: 'value', min: 0, max: 1400, interval: 500,
+          axisLabel: { ...axisLabel(t), formatter: v => `${num(v)}` },
+          splitLine: { lineStyle: { color: t.line, opacity: 0.6 } },
+        },
+        tooltip: {
+          ...base(t).tooltip,
+          formatter: ps => {
+            const s = d.seconds[ps[0].dataIndex];
+            const down = s[0] >= d.outage[0] && s[0] < d.outage[1];
+            return `<div style="font-family:${t.mono};color:${t.muted};font-size:12px;margin-bottom:6px">${s[0]}–${s[0] + 1} s${down ? ' · primary hanging' : ''}</div>` +
+              row(t, t.warn, 'First token, fallback alone', ms(s[1])) +
+              row(t, t.good, 'First token, with the breaker', ms(s[2])) +
+              `<div style="font-family:${t.mono};color:${t.muted};font-size:12px;margin:8px 0 4px">Requests that succeeded</div>` +
+              row(t, null, 'No fallback', pct(s[3])) +
+              row(t, null, 'Fallback alone', pct(s[4])) +
+              row(t, null, 'With the breaker', pct(s[5]));
+          },
+        },
+        series: [line(1, t.warn), line(2, t.good)],
+      };
+    },
+    decorate(chart, d, t) {
+      const x = s => chart.convertToPixel({ xAxisIndex: 0 }, s);
+      const y = v => chart.convertToPixel({ yAxisIndex: 0 }, v);
+      const left = x(d.outage[0]), right = x(d.outage[1]), mid = (left + right) / 2;
+      const top = y(1400), bottom = y(0);
+      // Centred on the band with x and align: `left` would place the text's left edge there instead.
+      const note = (yy, value, text) => ({
+        type: 'text', silent: true, x: mid, y: yy,
+        style: {
+          text: `{v|${value}}\n{l|${text}}`, align: 'center',
+          rich: {
+            v: { fontFamily: t.mono, fontWeight: 500, fontSize: 12, fill: t.text, lineHeight: 15, align: 'center' },
+            l: { fontFamily: t.sans, fontSize: 11, fill: t.muted, lineHeight: 14, align: 'center' },
+          },
+        },
+      });
+      chart.setOption({
+        graphic: [
+          { type: 'rect', silent: true, z: -1, shape: { x: left, y: top, width: right - left, height: bottom - top, r: 4 }, style: { fill: t.flow, opacity: 0.07 } },
+          // Mid-band, between the two lines, which both run flat through the outage.
+          { type: 'text', silent: true, x: mid, y: y(650), style: { text: 'primary hanging', align: 'center', fill: t.muted, font: `11px ${t.sans}` } },
+          note(y(d.outageTtft.fallback) - 36, `${num(d.outageTtft.fallback)} ms`, 'fallback alone'),
+          note(y(d.outageTtft.breaker) - 36, `${num(d.outageTtft.breaker)} ms`, 'with the breaker'),
+        ],
+      }, { replaceMerge: ['graphic'] });
+    },
+  };
+
+  const kinds = { chaos, bench, ladder, evals, gateway };
 
   async function render(figure, animate) {
     const kind = kinds[figure.dataset.chart];

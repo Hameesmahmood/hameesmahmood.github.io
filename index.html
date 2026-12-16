@@ -101,7 +101,32 @@
 
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p class="intro">I'm shipping one small distributed systems or AI project a week, each with a result you can reproduce. Next up: an LLM gateway, a small proxy that gives LLM calls fallback, caching and per-key budgets.</p>
+    <p class="intro">I'm shipping one small distributed systems or AI project a week, each with a result you can reproduce. Next up: an incident triage agent that reads the logs and traces of a failed job and names the likely root cause.</p>
+
+    <article class="feature">
+      <figure class="chart" data-chart="gateway" data-src="assets/data/llm-gateway.json">
+        <div class="view">
+          <div class="chart-plot" role="img" aria-label="Chart of the median time to a stream's first token, each second, over a 90-second run in which the primary provider hangs from 30 to 60 seconds. With fallback alone it is about 1,174 ms throughout the outage. With the circuit breaker it returns to about 170 ms once the breaker opens, 1.25 seconds into the outage. Outside the outage both are about 180 ms. Without fallback, no request succeeds during the outage.">
+          <img class="on-dark" src="assets/llm-gateway-chart-dark.svg" alt="" width="820" height="440" loading="lazy">
+          <img class="on-light" src="assets/llm-gateway-chart-light.svg" alt="" width="820" height="440" loading="lazy">
+          </div>
+          <div class="note">Median time to a stream's first token, each second, at 20 requests a second while the primary provider accepts requests and never answers. The breaker opens 1.25 s into the outage. Three runs pooled, against mock providers; hover for success rates in all three modes.</div>
+        </div>
+      </figure>
+      <div>
+        <h3>LLM gateway</h3>
+        <p>A small gateway between apps and LLM providers: API keys, rate limits, token budgets, timeouts, fallback, a circuit breaker, a cache and streaming. Each guarantee is measured under failure, against mock providers that hang, error and drop streams on purpose.</p>
+        <ul class="points">
+          <li>When the primary provider hangs, fallback keeps 89% of requests succeeding, against 0% without it. The circuit breaker cuts the median time to first token from 1,174 ms to 170 ms once it opens.</li>
+          <li>With 20 streams starting at once, budgets reserved atomically in Redis never overspent in 10 trials. Checking the balance first overspent by 14% to 19%.</li>
+          <li>Faults are set per request, so every mode faces the same ones and every experiment reruns without an API key. CI runs a fault-injection smoke test on every push.</li>
+        </ul>
+        <ul class="tags" aria-label="Technologies">
+          <li>TypeScript</li><li>Node.js</li><li>Redis</li><li>Lua</li><li>Vitest</li><li>Testcontainers</li><li>GitHub Actions</li>
+        </ul>
+        <p class="links"><a href="https://github.com/Hameesmahmood/llm-gateway/blob/main/docs/RESULTS.md">Results</a><a href="https://github.com/Hameesmahmood/llm-gateway">Code</a></p>
+      </div>
+    </article>
 
     <article class="feature">
       <figure class="chart" data-chart="evals" data-src="assets/data/extraction-evals.json">
