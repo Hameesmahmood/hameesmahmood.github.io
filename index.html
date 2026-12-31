@@ -101,7 +101,28 @@
 
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p class="intro">I'm shipping one small distributed systems or AI project a week, each with a result you can reproduce. Next up: an incident triage agent that reads the logs and traces of a failed job and names the likely root cause.</p>
+    <p class="intro">Distributed systems and AI projects, each with a result you can reproduce.</p>
+
+    <article class="feature">
+      <a class="shot" href="https://incident-triage-opal.vercel.app">
+        <img class="on-dark" src="assets/incident-triage-dark.png" alt="" width="1440" height="1098" loading="lazy">
+        <img class="on-light" src="assets/incident-triage-light.png" alt="" width="1440" height="1098" loading="lazy">
+        <span class="sr">An incident in the live demo: failing requests across four services, and the agent's finding, a database deadlock, with its evidence</span>
+      </a>
+      <div>
+        <h3>Incident triage</h3>
+        <p>An on-call app with an AI agent that investigates incidents. Services send it logs and traces, it opens an incident when something breaks, and the agent names the cause with links to the records it relied on. The demo needs no account.</p>
+        <ul class="points">
+          <li>On 40 recorded failures it wasn't tuned on, the agent picked the right cause out of ten in 120 of 120 runs, in a median of 28 seconds and for 6 cents a run.</li>
+          <li>Ten plain rules got 39 of the 40 for free, so the results page also covers where the agent is weaker: in 11 runs its explanation still suspected a harmless change.</li>
+          <li>The sample shop really breaks, in ten ways, from a deadlock to a leaking worker. The agent only has read-only tools, with limits on calls, time and spend for each run.</li>
+        </ul>
+        <ul class="tags" aria-label="Technologies">
+          <li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>OpenTelemetry</li><li>Claude API</li><li>React</li><li>TypeScript</li>
+        </ul>
+        <p class="links"><a href="https://incident-triage-opal.vercel.app">Live demo</a><a href="https://github.com/Hameesmahmood/incident-triage/blob/main/docs/RESULTS.md">Results</a><a href="https://github.com/Hameesmahmood/incident-triage">Code</a></p>
+      </div>
+    </article>
 
     <article class="feature">
       <figure class="chart" data-chart="gateway" data-src="assets/data/llm-gateway.json">

@@ -131,10 +131,10 @@ section > h2 { margin-bottom: 28px; }
 .key.good i { background: var(--chart-good); }
 .key.warn i { background: var(--chart-warn); }
 .key.tick i { width: 2px; height: 10px; background: var(--muted); }
-.chart .on-light { display: none; }
-:root[data-theme="light"] .chart .on-light { display: block; }
-:root[data-theme="light"] .chart .on-dark { display: none; }
-.shot { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.chart .on-light, .shot .on-light { display: none; }
+:root[data-theme="light"] :is(.chart, .shot) .on-light { display: block; }
+:root[data-theme="light"] :is(.chart, .shot) .on-dark { display: none; }
+.shot { position: relative; display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .shot:hover { border-color: var(--muted); }
 .shot img { display: block; width: 100%; height: auto; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
