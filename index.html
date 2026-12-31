@@ -268,14 +268,23 @@
     </article>
 
     <article class="feature">
-      <a class="shot" href="https://ajaia-docs-two-sigma.vercel.app"><img src="assets/ajaia-docs.png" alt="The Ajaia Docs home screen, showing a user's documents and a shared section" width="1440" height="959" loading="lazy"></a>
+      <a class="shot" href="https://foolscap-docs.vercel.app">
+        <img class="on-dark" src="assets/foolscap-dark.png" alt="" width="1440" height="960" loading="lazy">
+        <img class="on-light" src="assets/foolscap-light.png" alt="" width="1440" height="960" loading="lazy">
+        <span class="sr">A trip plan open in Foolscap, with a second person's cursor in the checklist and a comment beside the page</span>
+      </a>
       <div>
-        <h3>Ajaia Docs</h3>
-        <p>A collaborative document editor with autosave and role-based sharing. Access rules are enforced on the server, and a failed save can be retried.</p>
-        <ul class="tags" aria-label="Technologies">
-          <li>Next.js</li><li>TypeScript</li><li>Drizzle</li><li>Turso</li><li>Vitest</li>
+        <h3>Foolscap</h3>
+        <p>A document editor for writing together: live cursors, comments that follow their words, version history and share links with roles. The demo needs no account.</p>
+        <ul class="points">
+          <li>With eight people typing into one sentence, everybody ends with the same text and no character is lost. CI repeats that test on every push.</li>
+          <li>Live editing runs on serverless functions and SQLite, with no WebSocket server: each page sends its edits and asks for new ones in one ordinary request.</li>
+          <li>The server applies and checks every edit before it saves it. Edits made offline are merged when the connection returns.</li>
         </ul>
-        <p class="links"><a href="https://ajaia-docs-two-sigma.vercel.app">Live demo</a><a href="https://github.com/Hameesmahmood/ajaia-docs">Code</a></p>
+        <ul class="tags" aria-label="Technologies">
+          <li>Next.js</li><li>TypeScript</li><li>Yjs</li><li>Tiptap</li><li>Drizzle</li><li>Turso</li><li>Vitest</li>
+        </ul>
+        <p class="links"><a href="https://foolscap-docs.vercel.app">Live demo</a><a href="https://github.com/Hameesmahmood/foolscap">Code</a></p>
       </div>
     </article>
 
